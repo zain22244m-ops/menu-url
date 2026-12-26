@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<style>
+  :root {
+    --bg: #0f1012;
+    --panel: #141518;
+    --accent: #b8860b;
+    --accent-soft: rgba(184, 134, 11, 0.36);
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #262930;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, sans-serif; }
+  body { background: transparent; overflow: hidden; user-select: none; }
+
+  #menu-root {
+    position: fixed;
+    top: 40px;
+    left: 40px;
+    width: 340px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 36px rgba(0,0,0,.65);
+    display: none;
+    flex-direction: column;
+  }
+
+  .banner {
+    position: relative;
+    height: 112px;
+    background:
+      radial-gradient(circle at 22% 75%, rgba(24,210,198,.35), transparent 45%),
+      radial-gradient(circle at 82% 30%, rgba(245,196,0,.35), transparent 50%),
+      linear-gradient(135deg, #0b0d10 0%, #151921 55%, #0c0e12 100%);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .banner-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 3px 14px rgba(0,0,0,.85);
+  }
+  .banner-badge {
+    background: #f5c400;
+    color: #111;
+    font-size: 12px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+
+  .subbar {
+    background: #17181c;
+    color: #e5e7eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 7px 10px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .tabs-strip {
+    display: flex;
+    gap: 4px;
+    padding: 4px 6px;
+    background: #0c0d0f;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-pill {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .tab-pill.active {
+    background: var(--accent-soft);
+    color: #ffd54f;
+    font-weight: 700;
+  }
+
+  .list {
+    max-height: 410px;
+    overflow-y: auto;
+    background: var(--panel);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    transition: background .08s ease;
+  }
+  .item.active {
+    background: linear-gradient(90deg, rgba(168,122,12,.72), rgba(118,84,8,.62));
+    color: #fff;
+    font-weight: 600;
+  }
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .item-icon {
+    width: 18px;
+    text-align: center;
+    color: #f5c400;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .item.active .item-icon { color: #fff; }
+  .item-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #e5e7eb;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .chk {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #9ca3af;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+  .chk.on {
+    background: #f5c400;
+    border-color: #f5c400;
+    color: #111;
+    font-weight: 900;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    background: #0c0d0f;
+    border-top: 1px solid var(--border);
+  }
+  .footer .counter { color: #f5c400; font-weight: 700; }
+
+  #toast {
+    position: fixed;
+    top: 40px;
+    right: 24px;
+    background: #14161a;
+    border-right: 3px solid #f5c400;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 12px;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+</style>
+</head>
+<body>
+  <div id="menu-root">
+    <div class="banner" id="banner">
+      <img id="banner-img" src="" alt="" style="display:none;" />
+      <div class="banner-fallback" id="banner-fallback">
+        <span class="banner-badge">2M96</span>
+        <span>GN MENU</span>
+      </div>
+    </div>
+    <div class="subbar" id="subbar">Main</div>
+    <div class="tabs-strip" id="tabs-strip"></div>
+    <div class="list" id="menu-list"></div>
+    <div class="footer">
+      <span id="meta-text">www.2m96.lol | AC : None</span>
+      <span class="counter" id="counter">0 / 0</span>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+<script>
+  const state = { visible: false, tabs: [], tabIndex: 0, menu: [], current: 1 };
+  const root = document.getElementById("menu-root");
+  const listEl = document.getElementById("menu-list");
+  const tabsEl = document.getElementById("tabs-strip");
+  const subbarEl = document.getElementById("subbar");
+  const counterEl = document.getElementById("counter");
+  const metaEl = document.getElementById("meta-text");
+  const bannerImg = document.getElementById("banner-img");
+  const bannerFallback = document.getElementById("banner-fallback");
+  const toastEl = document.getElementById("toast");
+
+  function iconFor(label = "", isSection = false) {
+    const s = label.toLowerCase();
+    if (s.includes("شخص") || s.includes("self")) return "👤";
+    if (s.includes("لاعب") || s.includes("player")) return "👥";
+    if (s.includes("سيار") || s.includes("مركب") || s.includes("vehicle")) return "🚗";
+    if (s.includes("سلاح") || s.includes("weapon")) return "🔫";
+    if (s.includes("حماي") || s.includes("تخطي") || s.includes("protect")) return "🛡️";
+    if (s.includes("تدمير") || s.includes("exploit")) return "⚡";
+    if (s.includes("فلوس") || s.includes("نقود")) return "💵";
+    return isSection ? "📁" : "•";
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    state.tabs.forEach((t, i) => {
+      const d = document.createElement("div");
+      d.className = "tab-pill" + (i === state.tabIndex ? " active" : "");
+      d.textContent = t;
+      tabsEl.appendChild(d);
+    });
+    subbarEl.textContent = state.tabs[state.tabIndex] || "Main";
+  }
+
+  function renderMenu() {
+    listEl.innerHTML = "";
+    const total = state.menu.length;
+    counterEl.textContent = total ? `${state.current} / ${total}` : "0 / 0";
+
+    state.menu.forEach((item, idx) => {
+      const active = (idx + 1) === state.current;
+      const row = document.createElement("div");
+      row.className = "item" + (active ? " active" : "");
+
+      const left = document.createElement("div");
+      left.className = "item-left";
+      left.innerHTML = `<span class="item-icon">${iconFor(item.label, item.isSection)}</span>
+                        <span class="item-label">${(item.label || "").trim()}</span>`;
+
+      const right = document.createElement("div");
+      right.className = "item-right";
+      if (item.type === "checkbox") {
+        right.innerHTML = `<span class="chk ${item.checked ? "on" : ""}">${item.checked ? "✓" : ""}</span>`;
+      } else if (item.isSection) {
+        right.innerHTML = `<span>»</span>`;
+      }
+
+      row.appendChild(left);
+      row.appendChild(right);
+      listEl.appendChild(row);
+      if (active) row.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  let toastTimer = null;
+  function showToast(title, msg, dur = 3500) {
+    toastEl.innerHTML = `<strong>${title || "2m96"}</strong><div style="color:#d1d5db;margin-top:2px;">${msg || ""}</div>`;
+    toastEl.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, dur);
+  }
+
+  window.addEventListener("message", (event) => {
+    const raw = event.data;
+    const data = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!data || !data.action) return;
+
+    if (data.action === "setVisible") {
+      state.visible = !!data.visible;
+      root.style.display = state.visible ? "flex" : "none";
+    } else if (data.action === "setTabs") {
+      state.tabs = data.tabs || [];
+      renderTabs();
+    } else if (data.action === "setTabIndex") {
+      state.tabIndex = data.index || 0;
+      renderTabs();
+    } else if (data.action === "setCurrent") {
+      state.current = data.current || 1;
+      state.menu = data.menu || [];
+      renderMenu();
+    } else if (data.action === "setBanner" && data.url) {
+      bannerImg.src = data.url;
+      bannerImg.style.display = "block";
+      bannerFallback.style.display = "none";
+    } else if (data.action === "setMeta") {
+      metaEl.textContent = data.text || metaEl.textContent;
+    } else if (data.action === "showNotification") {
+      showToast(data.title, data.message, data.duration);
+    } else if (data.action === "setTheme") {
+      document.documentElement.style.setProperty("--accent", data.theme === "cyan" ? "#0e9488" : "#b8860b");
+    }
+  });
+</script>
+</body>
+</html>
